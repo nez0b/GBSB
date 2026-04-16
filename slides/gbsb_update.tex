@@ -1,0 +1,315 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------- Theme & Colors ----------
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,center]{author in head/foot}%
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.34\paperwidth,ht=2.5ex,dp=1ex,center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertframenumber{}/\inserttotalframenumber\hspace*{2ex}
+    \end{beamercolorbox}}%
+}
+
+\definecolor{qciblue}{RGB}{0,70,130}
+\definecolor{qciteal}{RGB}{0,128,128}
+\definecolor{qciorange}{RGB}{220,120,20}
+\definecolor{qcigreen}{RGB}{40,140,60}
+
+\setbeamercolor{palette primary}{bg=qciblue,fg=white}
+\setbeamercolor{palette secondary}{bg=qciteal,fg=white}
+\setbeamercolor{palette tertiary}{bg=qciblue!80,fg=white}
+\setbeamercolor{structure}{fg=qciblue}
+\setbeamercolor{block title}{bg=qciblue!15,fg=qciblue}
+\setbeamercolor{block body}{bg=qciblue!5}
+\setbeamercolor{alerted text}{fg=qciorange}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta,decorations.pathreplacing,
+                shapes.geometric,fit,backgrounds}
+\graphicspath{{artifacts/}{../artifacts/}}
+
+\title[GbSB Update]{Generalized Ballistic Simulated Bifurcation\\[4pt]
+{\normalsize Mechanism and Early Reproduction Results}}
+\author{QCi Research}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Outline}
+\tableofcontents
+\end{frame}
+
+\section{Simulated Bifurcation}
+
+\begin{frame}{From Ising Optimization to Continuous Dynamics}
+
+\begin{block}{Target problem}
+For a symmetric coupling matrix $J$, minimize the Ising energy
+\[
+E(s) = -\frac{1}{2}\sum_{i,j} J_{ij} s_i s_j,
+\qquad s_i \in \{-1,+1\}.
+\]
+\end{block}
+
+\begin{itemize}
+  \item Max-Cut maps to the same form after a sign flip in the couplings.
+  \item Simulated bifurcation evolves \emph{continuous} positions $x_i$ and momenta $y_i$.
+  \item The discrete spin is read out at the end as
+  \[
+  s_i = \operatorname{sgn}(x_i).
+  \]
+  \item The appeal is a physics-inspired dynamics that can be run in parallel across many initial conditions.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{bSB and dSB in the Paper}
+
+\begin{block}{Symplectic-Euler update}
+\[
+y_i^{m+1} = y_i^m - \left[p^{m+1} x_i^m - c \sum_j J_{ij} a_j^m \right]\Delta t,
+\qquad
+x_i^{m+1} = x_i^m + y_i^{m+1}\Delta t.
+\]
+\end{block}
+
+\begin{itemize}
+  \item \textbf{bSB}: $a_j^m = x_j^m$.
+  \item \textbf{dSB}: $a_j^m = \operatorname{sgn}(x_j^m)$ only in the interaction term.
+  \item Inelastic walls at $|x_i| = 1$: clip $x_i$ to $\pm 1$ and reset $y_i \leftarrow 0$.
+  \item Standard schedule uses a single global bifurcation parameter $p(t)$ decreasing from $1$ to $0$.
+\end{itemize}
+
+\vspace{4pt}
+\textbf{Paper-faithful parameters used here}: $x_i(0)\sim U[-0.1,0.1]$, $y_i(0)=0$, $c=1/\lambda_{\max}(J)$.
+
+\end{frame}
+
+\begin{frame}{Why Standard SB Can Fail}
+
+\begin{block}{Observed failure mode}
+If some coordinates hit the walls too early, they can stick at $\pm 1$ and freeze part of the search into a poor local minimum.
+\end{block}
+
+\begin{itemize}
+  \item A single global $p(t)$ does not distinguish between ``settled'' and ``still-uncertain'' coordinates.
+  \item Once a variable saturates, the wall rule kills its momentum and reduces its ability to escape.
+  \item dSB can help, but it still shares the same global annealing schedule.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.78]
+  \draw[->, thick] (-3.2,0) -- (3.2,0);
+  \draw[qciblue, very thick] (-1,-0.9) -- (-1,0.9);
+  \draw[qciblue, very thick] (1,-0.9) -- (1,0.9);
+  \draw[fill=qciorange] (-1,0) circle (2.5pt);
+  \draw[->, qciorange, thick] (-0.55,0.35) -- (-1.02,0.05);
+  \node[below] at (-1, -0.95) {$-1$};
+  \node[below] at (1, -0.95) {$+1$};
+  \node[above] at (0, 0.95) {\small premature sticking at a wall};
+\end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+\section{GbSB Paper}
+
+\begin{frame}{What GbSB Adds}
+
+\begin{block}{Per-spin nonlinear schedule}
+GbSB replaces the single $p(t)$ with one parameter per oscillator:
+\[
+p_i^{m+1} = p_i^m - \frac{\left(1 - A(x_i^m)^2\right)p_i^m}{M-m}.
+\]
+\end{block}
+
+\begin{itemize}
+  \item $A$ is the nonlinear-control strength.
+  \item When $A=0$, this collapses back to the conventional bSB schedule.
+  \item Coordinates already near the walls decay more slowly in $p_i$, so they stay dynamically active longer.
+  \item The intended effect is to delay premature freezing without making the whole system unstable.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Edge of Chaos View}
+
+\begin{block}{Paper hypothesis}
+Best performance appears near the transition between overly stable dynamics and strongly chaotic dynamics.
+\end{block}
+
+\begin{itemize}
+  \item Too small $A$: trajectories stay highly correlated and the dynamics can freeze too early.
+  \item Too large $A$: trajectories decorrelate strongly and solution quality degrades.
+  \item The paper tracks this with paired nearby trajectories:
+  \[
+  \delta(t_M) = \sqrt{\frac{1}{4N}\sum_i \left(x_i^{(1)}(t_M) - x_i^{(2)}(t_M)\right)^2 }.
+  \]
+  \item The expected sweet spot is where $\delta(t_M)$ has clearly left zero but has not saturated into full chaos.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Paper Protocol We Implemented}
+
+\begin{itemize}
+  \item \textbf{Dense random instances}: $\Delta t = 1.25$.
+  \item \textbf{Sparse G-set instances}: appendix time-step rule with $D_t = 1.25$.
+  \item Evaluate the objective only at the final time, matching the paper.
+  \item Success probability $P_S$ is estimated from many random initial conditions.
+  \item Chaos scan uses paired initial conditions:
+  \[
+  x^{(1)}(0)=\pm 0.1,\qquad
+  x^{(2)}(0)=x^{(1)}(0)\pm 2\times 10^{-6},\qquad
+  y(0)=0.
+  \]
+\end{itemize}
+
+\end{frame}
+
+\section{Numerical Experiments}
+
+\begin{frame}{Implementation Path in This Repo}
+
+\begin{block}{Code organization}
+We extended an existing software baseline rather than rewriting the whole stack.
+\end{block}
+
+\begin{itemize}
+  \item Cloned \texttt{simulated-bifurcation-algorithm} to keep the upstream dSB software baseline runnable.
+  \item Added paper-faithful solvers \texttt{paper\_bsb}, \texttt{paper\_dsb}, and \texttt{paper\_gbsb}.
+  \item Built a local harness for exact solvers, benchmark loaders, success-rate scans, and chaos scans.
+  \item Used \texttt{uv} for the root project, editable install, tests, and experiment scripts.
+  \item Important caveat: the upstream baseline is \emph{not} equation-identical to the paper, so we report it separately.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Exact Small Checks}
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Instance & Optimum & bSB $P_S$ & dSB $P_S$ & GbSB $P_S$ \\
+\midrule
+ferromagnet-4 & $-6$ & 1.0000 & 0.9688 & 1.0000 \\
+frustrated-triangle & $-1$ & 1.0000 & 0.7344 & 1.0000 \\
+maxcut-5 & $-7$ & 1.0000 & 1.0000 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{6pt}
+\begin{itemize}
+  \item Exact brute-force verification confirms the paper-faithful solvers return the known optimum on the selected toy cases.
+  \item These checks validate the equations and the wall-handling logic, not the large-instance edge-of-chaos claim.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{20-Spin Dense Random Sanity Check}
+
+\begin{columns}[T]
+\begin{column}{0.62\textwidth}
+  \includegraphics[width=\linewidth]{scaled_sweep.png}
+\end{column}
+\begin{column}{0.35\textwidth}
+\small
+\begin{block}{Headline numbers}
+\begin{itemize}
+  \item Exact optimum: $-56$
+  \item At $M=200$:
+  \item paper bSB: $0.6797$
+  \item paper dSB: $0.7813$
+  \item upstream dSB baseline: $0.7852$
+  \item paper GbSB at $A=0.6$: $0.9648$
+\end{itemize}
+\end{block}
+
+\vspace{4pt}
+Moderate nonlinear control helps sharply here; very large $A$ hurts.
+\end{column}
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{G6: Qualitative Match to the Paper Story}
+
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+  \includegraphics[width=\linewidth]{edge_of_chaos_g6_overlay.png}
+\end{column}
+\begin{column}{0.43\textwidth}
+\small
+\begin{block}{Local result}
+\begin{itemize}
+  \item G-set \texttt{G6}, published target cut: $2178$
+  \item Fixed-\!$M$ scan at $M=1000$
+  \item Best local band: $A \approx 0.20$
+  \item Peak $P_S \approx 0.8535$
+  \item $\delta(t_M)$ has left zero but stays far below full-chaos saturation
+\end{itemize}
+\end{block}
+
+\vspace{4pt}
+This is qualitatively consistent with the paper's preferred region near $A \approx 0.22$ on G6.
+\end{column}
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{dense700: Mixed Evidence So Far}
+
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+  \includegraphics[width=\linewidth]{edge_of_chaos_dense700_overlay.png}
+\end{column}
+\begin{column}{0.43\textwidth}
+\small
+\begin{block}{What we see}
+\begin{itemize}
+  \item Synthetic dense $700 \times 700$ instance with $J_{ij}\in\{\pm 1\}$
+  \item Fixed-\!$M$ scan at $M=3000$
+  \item Best local band: $A \approx 0.6$ to $0.7$
+  \item Peak $P_S \approx 0.0410$
+  \item dSB reference on this run is still higher: $0.0977$
+\end{itemize}
+\end{block}
+
+\vspace{4pt}
+\alert{Important:} for this instance the target energy is a calibration best value, not a proven optimum.
+\end{column}
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{What We Have Reproduced}
+
+\begin{block}{Current status}
+The implementation supports the paper's mechanism and reproduces the qualitative edge-of-chaos story on some instances, but not yet uniformly.
+\end{block}
+
+\begin{itemize}
+  \item \textbf{Implemented}: paper-faithful bSB, dSB, GbSB, success scans, and chaos scans.
+  \item \textbf{Validated}: exact toy instances, 20-spin dense random sweep, and a strong G6 result near the paper's preferred $A$.
+  \item \textbf{Not yet cleanly reproduced}: dense700 as a strong performance win over dSB.
+  \item \textbf{Next}: more repetitions, paper-matched benchmark instances, and then K2000.
+\end{itemize}
+
+\end{frame}
+
+\end{document}

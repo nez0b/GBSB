@@ -1,0 +1,53 @@
+import setuptools
+
+with open("README.md", "r", encoding="utf-8") as readme:
+    long_description = readme.read()
+
+
+package_version = "2.1.0.dev0"
+
+
+dependencies = [
+    "numpy>=2.0.0",
+    "sympy",
+    "torch>=2.2.0",
+    "tqdm",
+]
+
+# optional dependencies
+docs = ["sphinx", "numpydoc", "furo", "myst-parser"]
+lint = [
+    "black",
+    "flake8",
+    "isort",
+]
+test = [
+    "coverage",
+    "pytest",
+]
+dev = docs + lint + test + ["bump2version"]
+
+
+setuptools.setup(
+    name="simulated-bifurcation",
+    version=package_version,
+    description="Efficient implementation of the quantum-inspired Simulated "
+    "Bifurcation (SB) algorithm to solve quadratic problems.",
+    url="https://github.com/bqth29/simulated-bifurcation-algorithm",
+    long_description=long_description,
+    long_description_content_type="text/markdown",
+    packages=setuptools.find_packages("src"),
+    classifiers=[
+        "Programming Language :: Python :: 3",
+        "License :: OSI Approved :: MIT License",
+        "Operating System :: Microsoft :: Windows",
+        "Operating System :: Unix",
+        "Operating System :: MacOS",
+        "Topic :: Scientific/Engineering",
+        "Intended Audience :: Science/Research",
+    ],
+    install_requires=dependencies,
+    extras_require={"lint": lint, "test": test, "dev": dev, "all": dev, "docs": docs},
+    python_requires=">=3.9",
+    package_dir={"": "src"},
+)

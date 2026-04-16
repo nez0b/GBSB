@@ -1,0 +1,1082 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------- Theme & Colors ----------
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,center]{author in head/foot}%
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.34\paperwidth,ht=2.5ex,dp=1ex,center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertframenumber{}/\inserttotalframenumber\hspace*{2ex}
+    \end{beamercolorbox}}%
+}
+
+\definecolor{qciblue}{RGB}{0,70,130}
+\definecolor{qciteal}{RGB}{0,128,128}
+\definecolor{qciorange}{RGB}{220,120,20}
+\definecolor{qcigreen}{RGB}{40,140,60}
+
+\setbeamercolor{palette primary}{bg=qciblue,fg=white}
+\setbeamercolor{palette secondary}{bg=qciteal,fg=white}
+\setbeamercolor{palette tertiary}{bg=qciblue!80,fg=white}
+\setbeamercolor{structure}{fg=qciblue}
+\setbeamercolor{block title}{bg=qciblue!15,fg=qciblue}
+\setbeamercolor{block body}{bg=qciblue!5}
+\setbeamercolor{alerted text}{fg=qciorange}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta,decorations.pathreplacing,
+                shapes.geometric,fit,backgrounds}
+
+\definecolor{grp1}{HTML}{E74C3C}  % red
+\definecolor{grp2}{HTML}{3498DB}  % blue
+\definecolor{grp3}{HTML}{2ECC71}  % green
+\definecolor{grpn}{HTML}{9B59B6}  % purple
+\definecolor{edgecol}{HTML}{95A5A6}
+\definecolor{heavyedge}{HTML}{E74C3C}
+\definecolor{optclique}{HTML}{27AE60}
+\definecolor{spurclique}{HTML}{E74C3C}
+
+\title[2n-Simplex Encoding]{The 2n-Simplex Encoding\\[4pt]
+{\normalsize QUBO via Motzkin--Straus on $K_{2,2,\ldots,2}$}}
+\author{QCi Research}
+\date{\today}
+
+\begin{document}
+
+% ============================================================
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ============================================================
+\begin{frame}{Outline}
+\tableofcontents
+\end{frame}
+
+% ============================================================
+\section{The QUBO Problem}
+
+\begin{frame}{Quadratic Unconstrained Binary Optimization}
+
+\begin{block}{QUBO}
+Given $Q \in \mathbb{R}^{n \times n}$, find $x^* \in \{0,1\}^n$ minimizing:
+$$f(x) = \sum_{i} Q_{ii}\, x_i + \sum_{i < j} Q_{ij}\, x_i x_j = x^T Q\, x$$
+\end{block}
+
+\begin{itemize}
+  \item $Q_{ii}$ = linear costs (since $x_i^2 = x_i$)
+  \item $Q_{ij}$ = pairwise interactions
+  \item NP-hard; subsumes Max-Cut, graph coloring, SAT, \ldots
+\end{itemize}
+
+\vspace{6pt}
+\textbf{Goal}: Solve QUBO on Dirac-3 photonic hardware, which optimizes \\
+\emph{continuous} quadratic programs on the simplex.
+
+\vspace{4pt}
+$\Rightarrow$ We need a \textbf{compact encoding}: binary $\to$ continuous.
+\end{frame}
+
+% ============================================================
+\section{The 2n-Simplex Encoding}
+
+\begin{frame}{Key Idea: Binary Variables $\to$ Conflict Graph}
+
+For each variable $x_i$, introduce two vertices:
+$$v_i^0 \;\;(\text{``}x_i = 0\text{''}) \qquad v_i^1 \;\;(\text{``}x_i = 1\text{''})$$
+
+\vspace{-4pt}
+\begin{center}
+\begin{tikzpicture}[
+  node0/.style={circle, draw, thick, fill=white, minimum size=22pt, font=\small},
+  node1/.style={circle, draw, thick, fill=white, minimum size=22pt, font=\small},
+  grplabel/.style={font=\footnotesize\bfseries, above=2pt},
+  noedge/.style={dashed, thick, red!60},
+  xedge/.style={thin, edgecol!60},
+  scale=0.9
+]
+
+% Group 1
+\node[node0, fill=grp1!20] (v10) at (0, 1.2) {$v_1^0$};
+\node[node1, fill=grp1!20] (v11) at (0,-1.2) {$v_1^1$};
+\node[grplabel, color=grp1] at (0, 2.2) {$x_1$};
+
+% Group 2
+\node[node0, fill=grp2!20] (v20) at (4, 1.2) {$v_2^0$};
+\node[node1, fill=grp2!20] (v21) at (4,-1.2) {$v_2^1$};
+\node[grplabel, color=grp2] at (4, 2.2) {$x_2$};
+
+% Group 3
+\node[node0, fill=grp3!20] (v30) at (8, 1.2) {$v_3^0$};
+\node[node1, fill=grp3!20] (v31) at (8,-1.2) {$v_3^1$};
+\node[grplabel, color=grp3] at (8, 2.2) {$x_3$};
+
+% No-edge within groups
+\draw[noedge] (v10) -- (v11) node[midway, left, font=\tiny, red!80] {no edge};
+\draw[noedge] (v20) -- (v21) node[midway, left, font=\tiny, red!80] {no edge};
+\draw[noedge] (v30) -- (v31) node[midway, right, font=\tiny, red!80] {no edge};
+
+% Cross-group edges (all present)
+\foreach \a in {v10,v11} {
+  \foreach \b in {v20,v21} {
+    \draw[xedge] (\a) -- (\b);
+  }
+  \foreach \b in {v30,v31} {
+    \draw[xedge] (\a) -- (\b);
+  }
+}
+\foreach \a in {v20,v21} {
+  \foreach \b in {v30,v31} {
+    \draw[xedge] (\a) -- (\b);
+  }
+}
+
+% Label
+\node[below=0.8cm of v21, font=\footnotesize, text width=10cm, align=center]
+  {Complete $n$-partite graph $K_{2,2,2}$ \quad---\quad
+   edges between groups, no edges within};
+
+\end{tikzpicture}
+\end{center}
+
+\vspace{2pt}
+Every \textbf{maximum clique} picks one vertex per group $\Leftrightarrow$ binary assignment $x \in \{0,1\}^n$.
+\end{frame}
+
+% ============================================================
+\begin{frame}{Edge Weight Assignment}
+
+Assign weights to encode QUBO coefficients into the graph:
+
+$$\boxed{M_{v_i^a,\, v_j^b} \;=\; -a \cdot b \cdot Q_{ij} \;-\; \frac{a \cdot Q_{ii}}{n-1} \;-\; \frac{b \cdot Q_{jj}}{n-1}}$$
+
+\vspace{6pt}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Edge} & \textbf{Weight} & \textbf{Terms active} \\
+\midrule
+$(v_i^0, v_j^0)$ & $0$ & none ($a{=}b{=}0$) \\
+$(v_i^0, v_j^1)$ & $-Q_{jj}/(n{-}1)$ & linear for $x_j$ \\
+$(v_i^1, v_j^0)$ & $-Q_{ii}/(n{-}1)$ & linear for $x_i$ \\
+$(v_i^1, v_j^1)$ & $-Q_{ij} - Q_{ii}/(n{-}1) - Q_{jj}/(n{-}1)$ & quadratic + both linear \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{6pt}
+Each linear term $Q_{ii} x_i$ is distributed across $n{-}1$ clique edges of $v_i^1$.
+\end{frame}
+
+% ============================================================
+\begin{frame}{Example: $n = 3$ QUBO}
+
+\vspace{-2pt}
+$Q = \begin{pmatrix} -1 & 2 & 0 \\ 0 & 3 & -1 \\ 0 & 0 & 2 \end{pmatrix}$
+\qquad $f(x) = -x_1 + 3x_2 + 2x_3 + 2x_1 x_2 - x_2 x_3$
+
+\vspace{4pt}
+\begin{center}
+\begin{tikzpicture}[
+  nd/.style={circle, draw, thick, minimum size=20pt, font=\scriptsize},
+  wt/.style={font=\tiny, fill=white, inner sep=1pt},
+  scale=0.85
+]
+% Nodes
+\node[nd, fill=grp1!20] (v10) at (0, 1.0) {$v_1^0$};
+\node[nd, fill=grp1!20] (v11) at (0,-1.0) {$v_1^1$};
+\node[nd, fill=grp2!20] (v20) at (3.5, 1.0) {$v_2^0$};
+\node[nd, fill=grp2!20] (v21) at (3.5,-1.0) {$v_2^1$};
+\node[nd, fill=grp3!20] (v30) at (7, 1.0) {$v_3^0$};
+\node[nd, fill=grp3!20] (v31) at (7,-1.0) {$v_3^1$};
+
+% Edges with weights — group 1-2
+\draw[edgecol, thin] (v10) -- (v20) node[wt, pos=0.5, above] {$0$};
+\draw[grp2!70, thick] (v10) -- (v21) node[wt, pos=0.5, below=1pt] {$-1.5$};
+\draw[grp1!70] (v11) -- (v20) node[wt, pos=0.5, above=1pt] {$0.5$};
+\draw[heavyedge, very thick] (v11) -- (v21) node[wt, pos=0.5, below] {$\mathbf{-3}$};
+
+% Edges with weights — group 1-3
+\draw[edgecol, thin] (v10) to[bend left=30] (v30) node[wt, pos=0.5, above] {$0$};
+\draw[grp3!70] (v10) to[bend left=20] (v31) node[wt, pos=0.4, above right=-2pt] {$-1$};
+\draw[grp1!70] (v11) to[bend right=20] (v30) node[wt, pos=0.4, below right=-2pt] {$0.5$};
+\draw[edgecol] (v11) to[bend right=30] (v31) node[wt, pos=0.5, below] {$-0.5$};
+
+% Edges with weights — group 2-3
+\draw[edgecol, thin] (v20) -- (v30) node[wt, pos=0.5, above] {$0$};
+\draw[grp3!70] (v20) -- (v31) node[wt, pos=0.5, below=1pt] {$-1$};
+\draw[grp2!70, thick] (v21) -- (v30) node[wt, pos=0.5, above=1pt] {$-1.5$};
+\draw[edgecol, thick] (v21) -- (v31) node[wt, pos=0.5, below] {$-1.5$};
+
+\end{tikzpicture}
+\end{center}
+
+\vspace{2pt}
+{\small Optimal clique: $\{v_1^1, v_2^0, v_3^0\}$ with weight $0.5 + 0.5 + 0 = 1 = -f(1,0,0)$.}
+\end{frame}
+
+% ============================================================
+\begin{frame}{Theorem 3.1: Clique Weight $= -f(x)$}
+
+\begin{theorem}
+For any $x \in \{0,1\}^n$ with clique $C(x) = \{v_1^{x_1}, \ldots, v_n^{x_n}\}$:
+$$W(C(x)) = \sum_{i<j} M_{v_i^{x_i}, v_j^{x_j}} = -f(x)$$
+\end{theorem}
+
+\vspace{4pt}
+\begin{center}
+\small
+\begin{tabular}{cccc}
+\toprule
+$x_1 x_2 x_3$ & $f(x)$ & $W(C(x))$ & $W = -f$? \\
+\midrule
+000 & 0 & 0 & \checkmark \\
+\alert{100} & \alert{$-1$} & \alert{1} & \checkmark \\
+010 & 3 & $-3$ & \checkmark \\
+110 & 4 & $-4$ & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{6pt}
+\textbf{Proof idea}: Linear term $Q_{kk} x_k$ is distributed across $n{-}1$ edges of $v_k^1$ in any $n$-clique. Summing over all edges collects it exactly once.
+\end{frame}
+
+% ============================================================
+\section{Regularization \& Solution Recovery}
+
+\begin{frame}{Bomze Regularization}
+
+\textbf{Problem}: Raw $M$ may have negative entries $\Rightarrow$ spurious local maxima.
+
+\vspace{6pt}
+\textbf{Step 1}: Nonnegative shift \quad
+$M^+ = M + \lambda \cdot A^*$, \quad $\lambda = \max_{\text{edges}} |M_{ij}|$
+
+\vspace{2pt}
+{\small Adds constant $\lambda \binom{n}{2}$ to every $n$-clique weight $\Rightarrow$ preserves optimality.}
+
+\vspace{8pt}
+\textbf{Step 2}: Bomze regularization \quad
+$\bar{M} = M^+ + \tfrac{1}{2} I_{2n}$
+
+\vspace{8pt}
+\begin{block}{Theorem 4.1 (Bomze, 1997)}
+Under $\max_{y \in \Delta_{2n}} y^T \bar{M}\, y$:
+\begin{enumerate}
+  \item[(a)] Every local maximizer is a \textbf{clique} characteristic vector
+  \item[(b)] Global maximizer $=$ maximum-weight clique $=$ optimal QUBO
+  \item[(c)] No spurious solutions
+\end{enumerate}
+\end{block}
+\end{frame}
+
+% ============================================================
+\begin{frame}{Solution Recovery Pipeline}
+
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={rectangle, draw, thick, rounded corners=3pt,
+              minimum height=28pt, minimum width=60pt, font=\small,
+              fill=blue!8},
+  arr/.style={-{Stealth[length=6pt]}, thick, grp2},
+  lbl/.style={font=\tiny, above, grp2!80},
+  scale=0.95
+]
+
+\node[box] (qubo) at (0,0) {QUBO $Q$};
+\node[box] (mbar) at (3.2,0) {$\bar{M}$ matrix};
+\node[box] (stqp) at (6.4,0) {StQP};
+\node[box, fill=grpn!15] (solver) at (9.6,0) {\shortstack{Dirac-3\\or SLSQP}};
+\node[box] (ystar) at (9.6,-1.8) {$y^* \in \Delta_{2n}$};
+\node[box] (decode) at (6.4,-1.8) {Decode};
+\node[box, fill=optclique!15] (xstar) at (3.2,-1.8) {$x^* \in \{0,1\}^n$};
+\node[box] (ls) at (0,-1.8) {Local search};
+
+\draw[arr] (qubo) -- (mbar) node[lbl, midway] {encode};
+\draw[arr] (mbar) -- (stqp) node[lbl, midway] {$J = -\tfrac{1}{2}\bar{M}$};
+\draw[arr] (stqp) -- (solver) node[lbl, midway] {solve};
+\draw[arr] (solver) -- (ystar);
+\draw[arr] (ystar) -- (decode) node[lbl, midway] {$x_i = [y_{2i+1} > y_{2i}]$};
+\draw[arr] (decode) -- (xstar);
+\draw[arr] (xstar) -- (ls) node[lbl, midway] {refine};
+
+\end{tikzpicture}
+\end{center}
+
+\vspace{8pt}
+\textbf{Dirac-3 interface}: Minimize $y^T C + y^T J\, y$ on simplex.
+$$C = \mathbf{0}, \qquad J = -\tfrac{1}{2}\bar{M}$$
+\end{frame}
+
+% ============================================================
+\section{The Spurious Small-Clique Problem}
+
+\begin{frame}{Small Cliques Beat Large Cliques in StQP}
+
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.7]
+% n-clique (10 nodes)
+\begin{scope}[shift={(-3,0)}]
+\node[font=\small\bfseries, optclique] at (0,3) {$n$-clique ($k{=}10$)};
+\foreach \i in {1,...,10} {
+  \pgfmathsetmacro{\angle}{90 + (\i-1)*36}
+  \node[circle, draw, fill=optclique!20, minimum size=10pt,
+        inner sep=0pt, font=\tiny] (n\i) at (\angle:2) {};
+}
+\foreach \i in {1,...,10} {
+  \foreach \j in {\i,...,10} {
+    \ifnum\i<\j
+      \draw[optclique!30, thin] (n\i) -- (n\j);
+    \fi
+  }
+}
+\node[font=\scriptsize, below] at (0,-2.5) {$y_i = 1/10$};
+\node[font=\scriptsize, below] at (0,-3.1) {StQP $= 2.73$};
+\end{scope}
+
+% 2-clique (2 nodes)
+\begin{scope}[shift={(3,0)}]
+\node[font=\small\bfseries, spurclique] at (0,3) {$2$-clique ($k{=}2$)};
+\node[circle, draw, fill=spurclique!30, minimum size=16pt,
+      inner sep=0pt, font=\tiny] (s1) at (-0.8,0) {};
+\node[circle, draw, fill=spurclique!30, minimum size=16pt,
+      inner sep=0pt, font=\tiny] (s2) at (0.8,0) {};
+\draw[spurclique, very thick] (s1) -- (s2)
+  node[midway, above, font=\scriptsize] {$w{=}5.85$};
+\node[font=\scriptsize, below] at (0,-2.5) {$y_i = 1/2$};
+\node[font=\scriptsize, below, spurclique] at (0,-3.1) {\textbf{StQP $= 3.17$}};
+\end{scope}
+
+% Arrow
+\node[font=\Large, spurclique] at (0,-0.5) {$<$};
+
+\end{tikzpicture}
+\end{center}
+
+\end{column}
+\begin{column}{0.42\textwidth}
+
+\textbf{The problem}:
+
+\vspace{4pt}
+A $k$-clique with per-vertex weight $y_i = 1/k$ gives StQP value:
+$$y^T \bar{M}\, y \propto \frac{1}{k^2} \sum_{\text{edges}} w_{ij}$$
+
+\vspace{4pt}
+Small $k$ $\Rightarrow$ large $1/k^2$ \\[2pt]
+Single heavy edge dominates!
+
+\vspace{8pt}
+\textbf{Consequence}:
+\begin{itemize}
+  \item Solvers converge to $k \ll n$
+  \item Raw decode $\neq$ optimal QUBO
+  \item All 8 QP solvers tested show this
+\end{itemize}
+
+\end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\begin{frame}{Concrete Example: $n = 10$ Wishart}
+
+\textbf{Instance}: Wishart $\alpha = 0.5$, $n = 10$, seed 4002.
+
+\vspace{8pt}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Solution} & \textbf{Clique $k$} & \textbf{StQP value} & \textbf{QUBO obj} \\
+\midrule
+Optimal 10-clique & 10 & 2.729 & $-2.426$ {\scriptsize(optimal)} \\
+\alert{Spurious 2-clique} & \alert{2} & \alert{3.173 (+16\%)} & $-0.834$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{8pt}
+The 2-clique at vertices $(v_0^1, v_9^1)$ with $\bar{M}[1,19] = 5.85$ is a \textbf{valid local maximum} of the regularized StQP.
+
+\vspace{8pt}
+Bomze regularization eliminates non-clique spurious solutions, but \textbf{cannot prevent small maximal cliques from dominating}.
+\end{frame}
+
+% ============================================================
+\section{Pair-Sum Uniformity Penalty}
+
+\begin{frame}{Fixing the Small-Clique Problem}
+
+\textbf{Observation}: For group $i$, the pair sum $s_i = y_{2i} + y_{2i+1}$ measures activation.
+
+\begin{itemize}
+  \item $n$-clique: $s_i = 1/n$ for all $i$ \quad (uniform)
+  \item $k$-clique: $s_i = 1/k$ for $k$ groups, $0$ for rest
+\end{itemize}
+
+\vspace{4pt}
+\begin{block}{Penalized Objective}
+$$\max_{y \in \Delta_{2n}} \; y^T \bigl(\bar{M} - \mu P\bigr) y
+\qquad P = \mathrm{blkdiag}\!\left(\begin{pmatrix}1&1\\1&1\end{pmatrix}, \ldots\right)$$
+\end{block}
+
+\vspace{2pt}
+\textbf{Key properties}:
+\begin{enumerate}
+  \item For \textbf{any} $n$-clique: $\sum s_i^2 = 1/n$ \quad $\Rightarrow$ \textbf{constant offset} (ranking preserved!)
+  \item For $k$-clique: $\sum s_i^2 = 1/k > 1/n$ \quad $\Rightarrow$ penalized more
+  \item Crossover: $\mu^* = \dfrac{\mathrm{StQP}_k - \mathrm{StQP}_n}{1/k - 1/n}$
+\end{enumerate}
+
+\vspace{4pt}
+\textbf{Dirac integration}: $J_{\text{pen}} = J + \frac{\mu}{2} P$ \quad (simple matrix addition)
+\end{frame}
+
+% ============================================================
+\begin{frame}{Penalty Results: SLSQP Mock Solver}
+
+100 single-start SLSQP runs per $\mu$. Wishart $\alpha = 0.5$.
+
+\vspace{6pt}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering \textbf{$n = 5$} {\small (crossover $\mu^* = 0.37$)}
+\vspace{4pt}
+
+\begin{tabular}{rrrr}
+\toprule
+$\mu$ & Exact & Ham & Sup \\
+\midrule
+0 & 24\% & 1.27 & 3.8 \\
+0.5 & 37\% & 1.04 & 5.0 \\
+\rowcolor{optclique!15} 1.0 & \textbf{38\%} & 1.06 & 5.0 \\
+3.0 & 38\% & 1.08 & 5.0 \\
+20.0 & 35\% & 1.09 & 5.0 \\
+\bottomrule
+\end{tabular}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\centering \textbf{$n = 10$} {\small (crossover $\mu^* = 1.11$)}
+\vspace{4pt}
+
+\begin{tabular}{rrrr}
+\toprule
+$\mu$ & Exact & Ham & Sup \\
+\midrule
+0 & 0\% & 3.47 & 5.0 \\
+1.0 & 2\% & 2.61 & 10 \\
+\rowcolor{optclique!15} 5.0 & \textbf{10\%} & 2.85 & 10 \\
+10.0 & 9\% & 2.85 & 10 \\
+20.0 & 9\% & 2.88 & 10 \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+
+\vspace{8pt}
+Support jumps from ${\sim}5$ to $10$ at crossover $\Rightarrow$ solver finds $n$-cliques.
+\end{frame}
+
+% ============================================================
+\begin{frame}{Penalty Results: Dirac-3 Hardware}
+
+100 samples, schedule $s = 2$, Dirac direct backend.
+
+\vspace{6pt}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering \textbf{$n = 5$}
+\vspace{4pt}
+
+\begin{tabular}{rrrrr}
+\toprule
+$\mu$ & Exact & Ham & Sup & Dev \\
+\midrule
+0 & 6\% & 1.36 & 3.7 & 69s \\
+1.0 & 35\% & 1.07 & 5.1 & 56s \\
+\rowcolor{optclique!15} 2.0 & \textbf{40\%} & 1.10 & 5.1 & 55s \\
+10.0 & 40\% & 1.06 & 5.7 & 59s \\
+\bottomrule
+\end{tabular}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\centering \textbf{$n = 10$}
+\vspace{4pt}
+
+\begin{tabular}{rrrrr}
+\toprule
+$\mu$ & Exact & Ham & Sup & Dev \\
+\midrule
+0 & 0\% & 2.91 & 7.7 & 77s \\
+1.5 & 7\% & 2.53 & 11 & 85s \\
+\rowcolor{optclique!15} 3.0 & \textbf{14\%} & 2.49 & 11 & 90s \\
+5.0 & 9\% & 2.84 & 14 & 81s \\
+20.0 & 5\% & 3.23 & 17 & 96s \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+
+\vspace{8pt}
+\textbf{Sweet spot}: $\mu \approx 2$--$3$.
+Higher $\mu$ causes support bloat on hardware (unlike SLSQP).
+
+\vspace{2pt}
+Dirac at $\mu{=}3$ outperforms SLSQP (14\% vs 8\% exact at $n{=}10$).
+\end{frame}
+
+% ============================================================
+\section{Augmented Lagrangian Method}
+
+\begin{frame}{ALM: From Penalty to Constraint Enforcement}
+
+\textbf{Problem}: Fixed $\mu P$ applies uniform pressure on all pairs.\\
+At $n{=}100$: support bloats to 160--170 while some pairs stay inactive.
+
+\vspace{6pt}
+\begin{block}{Augmented Lagrangian (per-pair adaptive multipliers)}
+$$L_\rho(y, \lambda) = y^T \bar{M}\, y - \sum_i \lambda_i \bigl(s_i - \tfrac{1}{n}\bigr) - \frac{\rho}{2}\sum_i \bigl(s_i - \tfrac{1}{n}\bigr)^2$$
+\end{block}
+
+\vspace{2pt}
+Expands to a \textbf{standard Dirac QP} (each ALM iteration):
+$$J_k = -\bar{M} + \tfrac{\rho}{2} P, \qquad
+C_k[2i] = C_k[2i{+}1] = \lambda_i$$
+
+\vspace{4pt}
+\textbf{Key insight}: The \alert{$C$ vector} (linear term) was always zero.\\
+ALM uses it to encode \textbf{per-pair Lagrange multipliers} --- each pair gets individual pressure.
+
+\vspace{6pt}
+\textbf{Update}: $\lambda_i \leftarrow \lambda_i + \rho\,(s_i - 1/n)$\\
+{\small Under-activated pairs ($s_i < 1/n$): $\lambda_i \downarrow$ $\Rightarrow$ Dirac lowers their energy.\\
+Over-activated pairs ($s_i > 1/n$): $\lambda_i \uparrow$ $\Rightarrow$ pair becomes more expensive.}
+\end{frame}
+
+% ============================================================
+\begin{frame}{ALM: Algorithm Flow}
+
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={rectangle, draw, thick, rounded corners=3pt,
+              minimum height=26pt, minimum width=70pt, font=\small,
+              fill=qciblue!8},
+  arr/.style={-{Stealth[length=6pt]}, thick, qciblue},
+  lbl/.style={font=\tiny, qciblue!80},
+  scale=0.85
+]
+
+\node[box] (init) at (0,0) {$\lambda = 0,\; \rho = \rho_0$};
+\node[box, fill=grpn!15] (build) at (4.5,0) {\shortstack{Build QP\\$J_k,\, C_k(\lambda)$}};
+\node[box, fill=qciorange!15] (dirac) at (9,0) {\shortstack{Dirac-3\\solve}};
+\node[box] (decode) at (9,-2.2) {\shortstack{Decode $y^k$\\compute $s_i$}};
+\node[box, fill=qcigreen!15] (update) at (4.5,-2.2) {\shortstack{$\lambda \leftarrow \lambda + \rho\, r$\\$r = s - 1/n$}};
+\node[box] (check) at (0,-2.2) {\shortstack{$\|r\| < \varepsilon$?\\Best $x^*$}};
+
+\draw[arr] (init) -- (build);
+\draw[arr] (build) -- (dirac) node[lbl, midway, above] {$C,J,\mathrm{ub}$};
+\draw[arr] (dirac) -- (decode);
+\draw[arr] (decode) -- (update) node[lbl, midway, above] {violation $r$};
+\draw[arr] (update) -- (check);
+\draw[arr, dashed] (check) -- (0,-0.6) -- (2,-0.6) -- (2,0) -- (build)
+  node[lbl, pos=0.3, left] {next iter};
+
+\end{tikzpicture}
+\end{center}
+
+\vspace{6pt}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Spectral $\rho_0$ initialization}:
+$$\rho_0 = \frac{\|\bar{M}\|_F}{\|P\|_F} = \frac{\|\bar{M}\|_F}{2\sqrt{n}}$$
+Balances objective vs.\ constraint curvature.\\
+{\small $n{=}10$: $\rho_0{=}8.86$. \quad $n{=}100$: auto-scaled.}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Adaptive $\rho$ schedule}:\\
+If $\|r^k\| > 0.5\,\|r^{k-1}\|$: $\rho \leftarrow \min(\tau\rho,\, \rho_{\max})$\\[4pt]
+{\small Default: $\tau{=}1.5$, $\rho_{\max}{=}50$.}\\[6pt]
+\textbf{Convergence}: stop when $\|r\| < 0.01/n$.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\begin{frame}{ALM Results: SLSQP vs Dirac ($n = 10$)}
+
+{\small Wishart $\alpha = 0.5$, seed 4002. Spectral $\rho_0 = 8.86$.}
+
+\vspace{4pt}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering \textbf{SLSQP (deterministic)}
+\vspace{4pt}
+
+\begin{tabular}{rrrrr}
+\toprule
+$k$ & $\rho$ & $\|r\|$ & Obj & Pairs \\
+\midrule
+0 & 8.9 & 0.063 & $-2.22$ & 0/10/0 \\
+2 & 13.3 & 0.032 & $\mathbf{-2.43}$ & 0/10/0 \\
+7 & 50 & 0.001 & $\mathbf{-2.43}$ & 0/10/0 \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+{\scriptsize Converges to \textbf{exact planted}\\solution in 9 iterations.}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\centering \textbf{Dirac cloud ($s{=}2$, 50 samp.)}
+\vspace{4pt}
+
+\begin{tabular}{rrrrr}
+\toprule
+$k$ & $\rho$ & $\|r\|$ & Obj & Pairs \\
+\midrule
+0 & 8.9 & 0.066 & $-1.98$ & 0/10/0 \\
+4 & 29.9 & 0.028 & $\mathbf{-2.43}$ & 0/10/0 \\
+7 & 50 & 0.056 & $\mathbf{-2.43}$ & 0/10/0 \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+{\scriptsize Finds optimum at 4 of 15 iters,\\but $\|r\|$ oscillates (stochastic).}
+\end{column}
+\end{columns}
+
+\vspace{8pt}
+\textbf{Key difference}: SLSQP converges $\|r\| \to 0.001$; Dirac oscillates at $0.04$--$0.07$.\\
+{\small Root cause: multiplier update chases noise from stochastic Dirac samples.}
+\end{frame}
+
+% ============================================================
+\section{Hard QUBO Instances}
+
+\begin{frame}{The Wishart Planted Ensemble}
+
+\begin{block}{Construction \small(Hamze et al., Phys.\ Rev.\ E, 2020)}
+\begin{enumerate}
+  \item Draw planted state $t \in \{\pm 1\}^n$ uniformly
+  \item Sample $m = \lfloor \alpha n \rfloor$ Gaussian vectors $Z \in \mathbb{R}^{m \times n}$
+  \item Project out $t$: \; $Z_\perp = Z - \frac{Z t}{n}\, t^T$
+  \item Form Ising coupling: \; $J = -\frac{1}{n{-}1}\, Z_\perp^T Z_\perp$, \quad $\text{diag}(J) = 0$
+  \item Convert to QUBO: \; $Q_{ij} = -2 J_{ij}$, \; $Q_{ii} = 2\sum_j J_{ij}$
+\end{enumerate}
+\end{block}
+
+\vspace{4pt}
+\textbf{Control parameter}: $\alpha = m/n$ (clause-to-variable ratio).
+
+\vspace{4pt}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\draw[-{Stealth}, thick] (0,0) -- (10,0) node[right] {$\alpha$};
+\draw[-{Stealth}, thick] (0,0) -- (0,3.5) node[above] {Hardness};
+% Hard region
+\fill[red!15] (0.5,0) rectangle (4.5,3.2);
+\draw[thick, red!70] plot[smooth] coordinates {(0.3,0.2) (1,1.5) (2,2.8) (3,3.0) (4,2.5) (5,1.0) (6,0.3) (8,0.1)};
+\node[font=\scriptsize, red!80] at (2.5,3.4) {\textbf{Hard}};
+\node[font=\scriptsize, qcigreen] at (7,0.6) {Easy};
+% Alpha = 1 line
+\draw[dashed, qciblue, thick] (4.5,0) -- (4.5,3.2) node[above, font=\scriptsize] {$\alpha{=}1$};
+\node[font=\tiny, below] at (2.5,-0.1) {$\alpha < 1$};
+\node[font=\tiny, below] at (6.5,-0.1) {$\alpha > 1$};
+% Labels
+\node[font=\tiny, text width=3cm, align=center] at (2.5,1.3) {Paramagnetic\\state locally\\stable};
+\node[font=\tiny, text width=3cm, align=center] at (7,1.5) {Paramagnetic\\unstable at\\$T_u = \alpha{-}1$};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% ============================================================
+\begin{frame}{Why Wishart Instances Are Hard}
+
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\textbf{$\alpha < 1$ (hard regime)}:
+\begin{itemize}
+  \item First-order phase transition
+  \item Paramagnetic state (disordered) is \textbf{locally stable} at all $T > 0$
+  \item Energy barrier between disordered and planted states
+  \item Algorithms get trapped far from solution
+\end{itemize}
+
+\vspace{6pt}
+\textbf{$\alpha \geq 1$ (easy regime)}:
+\begin{itemize}
+  \item Paramagnetic state becomes \textbf{unstable} below $T_u = \alpha{-}1$
+  \item Local algorithms can descend to planted
+\end{itemize}
+\end{column}
+
+\begin{column}{0.42\textwidth}
+\textbf{Our experiments}:
+
+\vspace{4pt}
+\begin{tabular}{lcc}
+\toprule
+& $\alpha{=}0.5$ & $\alpha{=}1.0$ \\
+\midrule
+Planted & $-20.5$ & $-46.0$ \\
+Hexaly & $-19.4$ & $-46.0$ \\
+Dirac $s{=}3$ & $-19.2$ & $-46.0$ \\
+\midrule
+Gap & \alert{5.5\%} & \textbf{0\%} \\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+{\scriptsize At $\alpha{=}0.5$: even Hexaly\\(5 min) can't find planted.\\
+At $\alpha{=}1.0$: all methods\\find the optimum.}
+\end{column}
+\end{columns}
+
+\vspace{8pt}
+{\small \textbf{Historical note}: Albash \& Lidar (Phys.\ Rev.\ X, 2018) used this ensemble to demonstrate the first \textbf{scaling advantage} of a D-Wave quantum annealer over simulated annealing.}
+\end{frame}
+
+% ============================================================
+\begin{frame}{Landscape of Hard QUBO Problems}
+
+\begin{center}
+\small
+\begin{tabular}{p{3.2cm}p{2.8cm}p{5.5cm}}
+\toprule
+\textbf{Model} & \textbf{Critical $\alpha$} & \textbf{Source of Hardness} \\
+\midrule
+\textbf{Wishart planted} & $\alpha < 1$ & First-order PT; metastable paramagnetic trap \\[4pt]
+\textbf{Random 3-SAT} & $\alpha_d {\approx} 3.86$ $\alpha_s {\approx} 4.27$ & Solution space shatters into isolated clusters \\[4pt]
+\textbf{SK model} & (dense, no $\alpha$) & Full RSB; ultrametric valley hierarchy; $E_0/n = -0.763$ (Parisi) \\[4pt]
+\textbf{Planted clique} & $\log n < k < \sqrt{n}$ & Statistical--computational gap (OGP) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{8pt}
+\textbf{Common principle}: Phase transitions create hardness peaks.
+
+\vspace{4pt}
+\textbf{Overlap Gap Property} {\small(Gamarnik, PNAS 2021)}:\\
+Near-optimal solutions are either very similar or very different --- never in between.\\
+Rules out all \emph{stable} algorithms (local search, MCMC, AMP, bounded-depth QAOA).
+
+\vspace{4pt}
+{\footnotesize
+References: Hamze+ (2020), Gamarnik (2021), Montanari (2021),
+Achlioptas+ (Nature 2005), Ding+ (STOC 2014).}
+\end{frame}
+
+% ============================================================
+\section{Large-Scale Benchmarks}
+
+\begin{frame}{$n = 100$: Wishart $\alpha = 0.5$ — Without Penalty}
+
+{\small Seed 2005. Planted obj $= -20.49$ (local optimum, better than Hexaly).}
+
+\vspace{4pt}
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Method} & \textbf{Objective} & \textbf{Gap to planted} & \textbf{Wall} & \textbf{Device} \\
+\midrule
+\textbf{Planted solution} & $\mathbf{-20.49}$ & 0.0\% & --- & --- \\
+Hexaly (5 min) & $-19.37$ & 5.5\% & 299\,s & --- \\
+\rowcolor{grpn!10}
+Dirac $s{=}4$ & $-19.25$ & 6.1\% & 256\,s & 238\,s \\
+\rowcolor{grpn!10}
+Dirac $s{=}3$ & $-19.19$ & 6.4\% & 149\,s & 129\,s \\
+\rowcolor{grpn!10}
+Dirac $s{=}2$ & $-19.10$ & 6.8\% & 90\,s & 74\,s \\
+Local search & $-18.91$ & 7.7\% & 0.3\,s & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{6pt}
+{\small Planted solution is a verified local optimum (LS cannot improve it).\\
+Hexaly (5 min) does not reach planted --- this is a \emph{hard} instance ($\alpha{=}0.5$).}
+\end{frame}
+
+% ============================================================
+\begin{frame}{$n = 100$: Wishart $\alpha = 0.5$ — With Penalty}
+
+{\small Dirac cloud $s{=}2$, 50 samples. Seed 2005. Ref: Hexaly $= -19.37$.}
+
+\vspace{4pt}
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$\mu$ & \textbf{Best Raw} & \textbf{Mean Raw} & \textbf{Sup} & \textbf{Best LS} & \textbf{Dev} \\
+\midrule
+0 & $-2.69$ & $8.55$ & 91.6 & $-18.80$ & 77\,s \\
+1 & $-11.51$ & $0.06$ & 127.5 & $-19.06$ & 61\,s \\
+2 & $-15.48$ & $-10.20$ & 159.1 & $-18.74$ & 56\,s \\
+\rowcolor{optclique!12}
+\textbf{5} & $\mathbf{-16.55}$ & $-12.95$ & 165.7 & $\mathbf{-19.02}$ & 62\,s \\
+10 & $-16.04$ & $-13.45$ & 168.9 & $-18.61$ & 66\,s \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{6pt}
+Penalty improves best raw from $-2.69$ to $\mathbf{-16.55}$ ($6\times$ better).\\
+Post-LS: ${\sim}-19$ regardless of $\mu$ --- local search compensates.
+\end{frame}
+
+% ============================================================
+\begin{frame}{$n = 100$: Wishart $\alpha = 1.0$}
+
+{\small Seed 2004. Planted $= -45.99$ (matches Hexaly --- confirmed optimal).}
+
+\vspace{4pt}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering \textbf{Without penalty}
+\vspace{4pt}
+
+\begin{tabular}{lrr}
+\toprule
+\textbf{Method} & \textbf{Obj} & \textbf{Gap} \\
+\midrule
+Planted & $-45.99$ & 0\% \\
+Hexaly & $-45.99$ & 0\% \\
+\rowcolor{optclique!12}
+Dirac $s{=}3$ & $-45.99$ & 0\% \\
+Dirac $s{=}4$ & $-45.99$ & 0\% \\
+Dirac $s{=}2$ & $-39.97$ & 13\% \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+{\scriptsize Dirac $s{\geq}3$ finds optimum.}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\centering \textbf{With penalty (cloud $s{=}2$)}
+\vspace{4pt}
+
+\begin{tabular}{rrrr}
+\toprule
+$\mu$ & \textbf{Best} & \textbf{Sup} & \textbf{LS} \\
+\midrule
+0 & $-21.5$ & 84 & $-38.7$ \\
+1 & $-23.2$ & 84 & $-39.6$ \\
+\rowcolor{optclique!12}
+2 & $-31.5$ & 148 & $\mathbf{-45.99}$ \\
+3 & $-32.3$ & 158 & $-38.5$ \\
+10 & $-32.5$ & 170 & $-39.6$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+{\scriptsize $\mu{=}2$ + LS matches optimal!}
+\end{column}
+\end{columns}
+
+\vspace{6pt}
+\begin{alertblock}{Key Result}
+Dirac $s{=}2$ with pair-sum penalty ($\mu{=}2$) + local search \textbf{matches}
+the optimal solution --- comparable to Dirac $s{=}3$ without penalty, at lower device cost.
+\end{alertblock}
+\end{frame}
+
+% ============================================================
+\begin{frame}{$n = 50$: Penalty Effect on Raw Solution Quality}
+
+{\small Wishart $\alpha = 0.5$, seed 5001. Planted $= -11.06$.}
+
+\vspace{4pt}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering \textbf{SLSQP (100 starts)}
+\vspace{4pt}
+
+\begin{tabular}{rrrrr}
+\toprule
+$\mu$ & Best & Mean & Sup & LS \\
+\midrule
+0 & $-4.6$ & 2.5 & 4.9 & $-10.4$ \\
+2 & $-9.5$ & $-6.3$ & 50 & $-10.4$ \\
+\rowcolor{optclique!12}
+3 & $-9.7$ & $-8.2$ & 50 & $-10.4$ \\
+10 & $-9.8$ & $-8.8$ & 50 & $-10.3$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+{\scriptsize Support $5 \to 50$ at $\mu{\geq}2$.}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\centering \textbf{Dirac cloud $s{=}2$ (50 samp.)}
+\vspace{4pt}
+
+\begin{tabular}{rrrrr}
+\toprule
+$\mu$ & Best & Mean & Sup & LS \\
+\midrule
+0 & $-6.4$ & $-0.4$ & 16 & $-10.4$ \\
+2 & $-8.7$ & $-6.0$ & 66 & $-10.3$ \\
+\rowcolor{optclique!12}
+3 & $-9.8$ & $-7.4$ & 68 & $-10.4$ \\
+10 & $-9.9$ & $-8.4$ & 71 & $-10.4$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+{\scriptsize Cloud matches SLSQP at $\mu{\geq}3$.}
+\end{column}
+\end{columns}
+
+\vspace{8pt}
+Post-LS $\approx -10.4$ regardless of $\mu$ or backend (planted $= -11.1$, gap $\approx 6\%$).
+\end{frame}
+
+% ============================================================
+\begin{frame}{Planted Solution Validation}
+
+\vspace{2pt}
+The Wishart generator constructs instances with a \textbf{known planted solution}
+that is guaranteed to be a local optimum (1-opt stable).
+
+\vspace{6pt}
+\begin{center}
+\begin{tabular}{lrrrl}
+\toprule
+\textbf{Instance} & \textbf{Planted} & \textbf{Hexaly} & \textbf{Gap} & \textbf{Note} \\
+\midrule
+$\alpha{=}0.5$, $n{=}100$ & $\mathbf{-20.49}$ & $-19.37$ & 5.5\% & Planted \emph{beats} Hexaly \\
+$\alpha{=}1.0$, $n{=}100$ & $-45.99$ & $-45.99$ & 0\% & Both find optimum \\
+$\alpha{=}0.5$, $n{=}50$ & $-11.06$ & --- & --- & Hard regime \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{8pt}
+\textbf{Implications}:
+\begin{itemize}
+  \item At $\alpha{=}0.5$ (hard), even Hexaly (5 min) cannot find the planted solution
+  \item The planted solution is the \textbf{true reference} for benchmarking
+  \item Current best Dirac result: $-19.0$ (7.3\% gap to planted) --- room to improve
+\end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Summary}
+
+\begin{frame}{Summary \& Future Directions}
+
+\textbf{The 2n-Simplex Encoding}:
+\begin{itemize}
+  \item Compact reduction: QUBO $\to$ StQP in dimension $2n$ with $O(n^2)$ matrix
+  \item Correctness: clique weight $= -f(x)$ (Theorem 3.1)
+  \item Bomze regularization eliminates non-clique local maxima
+\end{itemize}
+
+\vspace{4pt}
+\textbf{Spurious Small-Clique Problem \& Fix}:
+\begin{itemize}
+  \item Small cliques dominate StQP due to $1/k^2$ scaling
+  \item \textbf{Pair-sum penalty} ($\mu P$): preserves $n$-clique ranking, suppresses $k$-cliques
+  \item Improves raw decode by $6\times$ at $n{=}100$ ($-2.7 \to -16.6$)
+  \item At $\alpha{=}1.0$: penalty $\mu{=}2$ + LS \textbf{matches optimal} with $s{=}2$
+\end{itemize}
+
+\vspace{4pt}
+\textbf{Key Results}:
+\begin{itemize}
+  \item Dirac $s{=}3$ matches Hexaly on Wishart $\alpha{=}1.0$ in half the wall time
+  \item Planted solution beats Hexaly at $\alpha{=}0.5$ --- true reference for gaps
+  \item Post-LS compensates for raw quality: ${\sim}$same result regardless of $\mu$
+\end{itemize}
+
+\vspace{4pt}
+\textbf{Future work}:
+\begin{itemize}
+  \item Combine penalty with higher schedule ($s{=}3,4$)
+  \item Variable substitution (Approach C): reduce to $n$-dim box QP
+  \item Better local search / rounding to close gap to planted
+\end{itemize}
+\end{frame}
+
+% ============================================================
+\begin{frame}[plain]
+\begin{center}
+\vspace{2cm}
+{\Huge Thank you}
+
+\vspace{1cm}
+{\large Questions?}
+\end{center}
+\end{frame}
+
+% ============================================================
+\appendix
+\section*{Appendix}
+
+\begin{frame}{Appendix: Post-Decoding Local Search}
+
+After Dirac/SLSQP produces a continuous simplex solution $y \in \Delta_{2n-1}$,
+we decode and refine:
+
+\begin{enumerate}
+  \item \textbf{Decode}: $x_i = [y_i^1 > y_i^0]$ (deterministic threshold)
+  \item \textbf{(Optional) Bernoulli rounding}: sample $x_i \sim \mathrm{Bern}(p_i)$
+    where $p_i = y_i^1 / (y_i^0 + y_i^1)$ --- generates $R$ additional candidates
+  \item \textbf{Select best}: pick the $x$ minimizing $x^T Q\,x$ (= maximizing cut)
+  \item \textbf{QUBO 1-opt local search}: repeatedly flip the single bit that most
+    decreases $x^T Q\,x$, until no improving flip exists
+  \item \textbf{Graph 1-opt local search}: move vertex $v$ to the other side if it has
+    more same-side than cross-side neighbors
+\end{enumerate}
+
+\vspace{4pt}
+
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Current Pipeline}
+\begin{itemize}\small
+  \item Decode 100 samples $\to$ 100 candidates
+  \item Bernoulli round each $\to$ 600 candidates
+  \item Select best by raw $x^T Q x$
+  \item Apply 1-opt LS to \textbf{winner only}
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Potential Improvement}
+\begin{itemize}\small
+  \item Apply 1-opt LS to \textbf{every} candidate
+  \item A rank-\#50 raw candidate may become
+    \#1 after LS
+  \item Cost: $O(n^2)$ per candidate per pass
+  \item Already used in \texttt{quantum-colgen}
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\vspace{4pt}
+{\footnotesize \textbf{Note}: Steps 4 and 5 are mathematically equivalent for Max-Cut
+($Q = A - D$), but step~4 is general (any QUBO) while step~5 counts neighbors directly
+($O(\deg)$ per vertex vs.\ $O(n)$ for matrix multiply).}
+\end{frame}
+
+\end{document}

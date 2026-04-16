@@ -1,0 +1,55 @@
+{
+  "examples": [
+    {
+      "name": "ferromagnet-4",
+      "description": "Dense ferromagnetic Ising instance with two obvious ground states.",
+      "optimum_energy": -6.0,
+      "paper_bsb_best_energy": -6.0,
+      "paper_dsb_best_energy": -6.0,
+      "paper_gbsb_best_energy": -6.0,
+      "paper_bsb_success_prob": 1.0,
+      "paper_dsb_success_prob": 0.96875,
+      "paper_gbsb_success_prob": 1.0,
+      "optimum_spins": [
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0
+      ]
+    },
+    {
+      "name": "frustrated-triangle",
+      "description": "Three-spin frustrated instance with competing couplings.",
+      "optimum_energy": -1.0,
+      "paper_bsb_best_energy": -1.0,
+      "paper_dsb_best_energy": -1.0,
+      "paper_gbsb_best_energy": -1.0,
+      "paper_bsb_success_prob": 1.0,
+      "paper_dsb_success_prob": 0.734375,
+      "paper_gbsb_success_prob": 1.0,
+      "optimum_spins": [
+        -1.0,
+        -1.0,
+        -1.0
+      ]
+    },
+    {
+      "name": "maxcut-5",
+      "description": "Five-node weighted Max-Cut expressed as an Ising minimization.",
+      "optimum_energy": -7.0,
+      "paper_bsb_best_energy": -7.0,
+      "paper_dsb_best_energy": -7.0,
+      "paper_gbsb_best_energy": -7.0,
+      "paper_bsb_success_prob": 1.0,
+      "paper_dsb_success_prob": 1.0,
+      "paper_gbsb_success_prob": 1.0,
+      "optimum_spins": [
+        1.0,
+        -1.0,
+        1.0,
+        1.0,
+        -1.0
+      ]
+    }
+  ]
+}

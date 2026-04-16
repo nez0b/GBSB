@@ -1,0 +1,23 @@
+{
+  "instance": {
+    "n_spins": 20,
+    "seed": 31,
+    "optimum_energy": -56.0
+  },
+  "paper_bsb": {
+    "success_probability": 0.6796875,
+    "best_energy": -56.0
+  },
+  "paper_dsb": {
+    "success_probability": 0.76171875
+  },
+  "paper_gbsb": {
+    "A": 0.6,
+    "success_probability": 0.96484375,
+    "best_energy": -56.0
+  },
+  "upstream_dsb_baseline": {
+    "success_probability": 0.78515625,
+    "best_energy": -56.0
+  }
+}

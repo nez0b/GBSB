@@ -1,0 +1,319 @@
+{
+  "rows": [
+    {
+      "A": 0.0,
+      "steps": 1000,
+      "success_probability": 0.0,
+      "best_value": -14054.0,
+      "delta_tM": 0.02333644808480174,
+      "delta_tM_std": 0.08178974547450915,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.0,
+      "steps": 2000,
+      "success_probability": 0.0,
+      "best_value": -14054.0,
+      "delta_tM": 0.010622052487854796,
+      "delta_tM_std": 0.05910600252540471,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.0,
+      "steps": 3000,
+      "success_probability": 0.0,
+      "best_value": -14054.0,
+      "delta_tM": 0.01631038754959109,
+      "delta_tM_std": 0.039386687655020125,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.0,
+      "steps": 4000,
+      "success_probability": 0.0,
+      "best_value": -14054.0,
+      "delta_tM": 0.0010690449676496975,
+      "delta_tM_std": 0.007483314773547899,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.0,
+      "steps": 5000,
+      "success_probability": 0.0,
+      "best_value": -14054.0,
+      "delta_tM": 0.0,
+      "delta_tM_std": 0.0,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.2,
+      "steps": 1000,
+      "success_probability": 0.0,
+      "best_value": -14054.0,
+      "delta_tM": 0.0255858918226395,
+      "delta_tM_std": 0.07082718278290918,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.2,
+      "steps": 2000,
+      "success_probability": 0.0,
+      "best_value": -14056.0,
+      "delta_tM": 0.020578822914204715,
+      "delta_tM_std": 0.02259541298509252,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.2,
+      "steps": 3000,
+      "success_probability": 0.0,
+      "best_value": -14054.0,
+      "delta_tM": 0.02616845541961535,
+      "delta_tM_std": 0.07304316453349693,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.2,
+      "steps": 4000,
+      "success_probability": 0.0,
+      "best_value": -14054.0,
+      "delta_tM": 0.02257324886616499,
+      "delta_tM_std": 0.02599647572713563,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.2,
+      "steps": 5000,
+      "success_probability": 0.0,
+      "best_value": -14054.0,
+      "delta_tM": 0.027088037740262,
+      "delta_tM_std": 0.04514052262447473,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.4,
+      "steps": 1000,
+      "success_probability": 0.0,
+      "best_value": -14054.0,
+      "delta_tM": 0.2837606884627476,
+      "delta_tM_std": 0.16958609017306175,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.4,
+      "steps": 2000,
+      "success_probability": 0.0,
+      "best_value": -14056.0,
+      "delta_tM": 0.25523820521757196,
+      "delta_tM_std": 0.18806129789945544,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.4,
+      "steps": 3000,
+      "success_probability": 0.0,
+      "best_value": -14056.0,
+      "delta_tM": 0.22837168318794177,
+      "delta_tM_std": 0.22798138616168562,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.4,
+      "steps": 4000,
+      "success_probability": 0.0,
+      "best_value": -14046.0,
+      "delta_tM": 0.09626207886935605,
+      "delta_tM_std": 0.17005683302197588,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.4,
+      "steps": 5000,
+      "success_probability": 0.0,
+      "best_value": -14046.0,
+      "delta_tM": 0.09350419299305028,
+      "delta_tM_std": 0.15342759997077154,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 0.6,
+      "steps": 1000,
+      "success_probability": 0.00390625,
+      "best_value": -14064.0,
+      "delta_tM": 0.4372635797800588,
+      "delta_tM_std": 0.17179882731090781,
+      "time_to_solution_seconds": 2905.6133690637507
+    },
+    {
+      "A": 0.6,
+      "steps": 2000,
+      "success_probability": 0.01171875,
+      "best_value": -14064.0,
+      "delta_tM": 0.43428177946628393,
+      "delta_tM_std": 0.1833162716242703,
+      "time_to_solution_seconds": 1833.735607060502
+    },
+    {
+      "A": 0.6,
+      "steps": 3000,
+      "success_probability": 0.046875,
+      "best_value": -14064.0,
+      "delta_tM": 0.4722720741547036,
+      "delta_tM_std": 0.13843204246960317,
+      "time_to_solution_seconds": 674.0303833985749
+    },
+    {
+      "A": 0.6,
+      "steps": 4000,
+      "success_probability": 0.07421875,
+      "best_value": -14064.0,
+      "delta_tM": 0.5381171001908934,
+      "delta_tM_std": 0.1776638358989067,
+      "time_to_solution_seconds": 564.3997780589195
+    },
+    {
+      "A": 0.6,
+      "steps": 5000,
+      "success_probability": 0.05078125,
+      "best_value": -14064.0,
+      "delta_tM": 0.5294055139225068,
+      "delta_tM_std": 0.1992572107067124,
+      "time_to_solution_seconds": 1049.5529834937145
+    },
+    {
+      "A": 0.8,
+      "steps": 1000,
+      "success_probability": 0.00390625,
+      "best_value": -14064.0,
+      "delta_tM": 0.559799473889686,
+      "delta_tM_std": 0.15947430165767504,
+      "time_to_solution_seconds": 2908.6462043415795
+    },
+    {
+      "A": 0.8,
+      "steps": 2000,
+      "success_probability": 0.0234375,
+      "best_value": -14064.0,
+      "delta_tM": 0.6360109524345251,
+      "delta_tM_std": 0.17486453715798114,
+      "time_to_solution_seconds": 945.8438281967594
+    },
+    {
+      "A": 0.8,
+      "steps": 3000,
+      "success_probability": 0.02734375,
+      "best_value": -14064.0,
+      "delta_tM": 0.6495495778436065,
+      "delta_tM_std": 0.16189933888071306,
+      "time_to_solution_seconds": 1183.1446964025986
+    },
+    {
+      "A": 0.8,
+      "steps": 4000,
+      "success_probability": 0.0234375,
+      "best_value": -14064.0,
+      "delta_tM": 0.6433363269708715,
+      "delta_tM_std": 0.16878143704032755,
+      "time_to_solution_seconds": 1864.3254048548024
+    },
+    {
+      "A": 0.8,
+      "steps": 5000,
+      "success_probability": 0.01171875,
+      "best_value": -14064.0,
+      "delta_tM": 0.650844520630778,
+      "delta_tM_std": 0.16552983461301454,
+      "time_to_solution_seconds": 4608.140787252434
+    },
+    {
+      "A": 1.0,
+      "steps": 1000,
+      "success_probability": 0.0,
+      "best_value": -14036.0,
+      "delta_tM": 0.6944326700742651,
+      "delta_tM_std": 0.13253487721967516,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 1.0,
+      "steps": 2000,
+      "success_probability": 0.0,
+      "best_value": -14046.0,
+      "delta_tM": 0.7046424010487249,
+      "delta_tM_std": 0.13211583697453602,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 1.0,
+      "steps": 3000,
+      "success_probability": 0.0,
+      "best_value": -14054.0,
+      "delta_tM": 0.7004403352730939,
+      "delta_tM_std": 0.1566616208043182,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 1.0,
+      "steps": 4000,
+      "success_probability": 0.0,
+      "best_value": -14056.0,
+      "delta_tM": 0.7011800413832577,
+      "delta_tM_std": 0.1557684832496574,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 1.0,
+      "steps": 5000,
+      "success_probability": 0.0,
+      "best_value": -14048.0,
+      "delta_tM": 0.6971866075422045,
+      "delta_tM_std": 0.1480171188417816,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 1.2,
+      "steps": 1000,
+      "success_probability": 0.0,
+      "best_value": -13716.0,
+      "delta_tM": 0.6221609080022734,
+      "delta_tM_std": 0.09573954629791326,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 1.2,
+      "steps": 2000,
+      "success_probability": 0.0,
+      "best_value": -13736.0,
+      "delta_tM": 0.6314329940111473,
+      "delta_tM_std": 0.0881687987146005,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 1.2,
+      "steps": 3000,
+      "success_probability": 0.0,
+      "best_value": -13722.0,
+      "delta_tM": 0.638377559383589,
+      "delta_tM_std": 0.08574016657002372,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 1.2,
+      "steps": 4000,
+      "success_probability": 0.0,
+      "best_value": -13788.0,
+      "delta_tM": 0.6306974809443945,
+      "delta_tM_std": 0.09112489622066991,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 1.2,
+      "steps": 5000,
+      "success_probability": 0.0,
+      "best_value": -13730.0,
+      "delta_tM": 0.637113325011226,
+      "delta_tM_std": 0.08420975035253397,
+      "time_to_solution_seconds": "inf"
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "instance": {
+    "n_spins": 20,
+    "seed": 31,
+    "optimum_energy": -56.0
+  },
+  "rows": [
+    {
+      "A": 0.0,
+      "steps": 100,
+      "success_probability": 0.86328125,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.014357385920677531
+    },
+    {
+      "A": 0.0,
+      "steps": 200,
+      "success_probability": 0.68359375,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.043860496507684164
+    },
+    {
+      "A": 0.0,
+      "steps": 400,
+      "success_probability": 0.73046875,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.07629732383145087
+    },
+    {
+      "A": 0.0,
+      "steps": 800,
+      "success_probability": 0.69921875,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.16584707222099707
+    },
+    {
+      "A": 0.0,
+      "steps": 1600,
+      "success_probability": 0.74609375,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.29678358650782083
+    },
+    {
+      "A": 0.3,
+      "steps": 100,
+      "success_probability": 0.9453125,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.008741630869993754
+    },
+    {
+      "A": 0.3,
+      "steps": 200,
+      "success_probability": 0.94140625,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.01689352443996956
+    },
+    {
+      "A": 0.3,
+      "steps": 400,
+      "success_probability": 1.0,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.021413625217974186
+    },
+    {
+      "A": 0.3,
+      "steps": 800,
+      "success_probability": 1.0,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.0435092500410974
+    },
+    {
+      "A": 0.3,
+      "steps": 1600,
+      "success_probability": 1.0,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.08807491604238749
+    },
+    {
+      "A": 0.6,
+      "steps": 100,
+      "success_probability": 0.76171875,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.019331040199547452
+    },
+    {
+      "A": 0.6,
+      "steps": 200,
+      "success_probability": 0.9765625,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.01431097909584345
+    },
+    {
+      "A": 0.6,
+      "steps": 400,
+      "success_probability": 1.0,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.02360295783728361
+    },
+    {
+      "A": 0.6,
+      "steps": 800,
+      "success_probability": 1.0,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.04427033290266991
+    },
+    {
+      "A": 0.6,
+      "steps": 1600,
+      "success_probability": 1.0,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.08987045800313354
+    },
+    {
+      "A": 1.0,
+      "steps": 100,
+      "success_probability": 0.4140625,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.04943957551443727
+    },
+    {
+      "A": 1.0,
+      "steps": 200,
+      "success_probability": 0.63671875,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.051518792791218716
+    },
+    {
+      "A": 1.0,
+      "steps": 400,
+      "success_probability": 0.90234375,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.04273615289817504
+    },
+    {
+      "A": 1.0,
+      "steps": 800,
+      "success_probability": 0.90234375,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.08857872624714723
+    },
+    {
+      "A": 1.0,
+      "steps": 1600,
+      "success_probability": 0.85546875,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.2078568065551261
+    },
+    {
+      "A": 1.5,
+      "steps": 100,
+      "success_probability": 0.02734375,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 0.944940362807708
+    },
+    {
+      "A": 1.5,
+      "steps": 200,
+      "success_probability": 0.03125,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 1.5529367337810427
+    },
+    {
+      "A": 1.5,
+      "steps": 400,
+      "success_probability": 0.01171875,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 8.559099939954569
+    },
+    {
+      "A": 1.5,
+      "steps": 800,
+      "success_probability": 0.01953125,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 10.327640006160042
+    },
+    {
+      "A": 1.5,
+      "steps": 1600,
+      "success_probability": 0.03515625,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 11.265507425433263
+    },
+    {
+      "A": 2.0,
+      "steps": 100,
+      "success_probability": 0.00390625,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 6.5883817815892485
+    },
+    {
+      "A": 2.0,
+      "steps": 200,
+      "success_probability": 0.00390625,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 12.66523017044899
+    },
+    {
+      "A": 2.0,
+      "steps": 400,
+      "success_probability": 0.0,
+      "best_energy": -54.0,
+      "time_to_solution_seconds": "inf"
+    },
+    {
+      "A": 2.0,
+      "steps": 800,
+      "success_probability": 0.0078125,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 24.682162734159395
+    },
+    {
+      "A": 2.0,
+      "steps": 1600,
+      "success_probability": 0.00390625,
+      "best_energy": -56.0,
+      "time_to_solution_seconds": 101.88583402988375
+    }
+  ],
+  "paper_dsb_rows": [
+    {
+      "steps": 100,
+      "success_probability": 0.69140625,
+      "best_energy": -56.0
+    },
+    {
+      "steps": 200,
+      "success_probability": 0.78125,
+      "best_energy": -56.0
+    },
+    {
+      "steps": 400,
+      "success_probability": 0.8671875,
+      "best_energy": -56.0
+    },
+    {
+      "steps": 800,
+      "success_probability": 0.78515625,
+      "best_energy": -56.0
+    },
+    {
+      "steps": 1600,
+      "success_probability": 0.8828125,
+      "best_energy": -56.0
+    }
+  ],
+  "chaos_scan": [
+    {
+      "A": 0.0,
+      "delta_tM": 0.0
+    },
+    {
+      "A": 0.3,
+      "delta_tM": 0.0
+    },
+    {
+      "A": 0.6,
+      "delta_tM": 0.0
+    },
+    {
+      "A": 1.0,
+      "delta_tM": 0.00864986382711038
+    },
+    {
+      "A": 1.5,
+      "delta_tM": 0.3873996563611626
+    },
+    {
+      "A": 2.0,
+      "delta_tM": 0.6421859351339368
+    }
+  ]
+}
